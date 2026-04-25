@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FoodRun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & VARIABLES ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #faf7f2;
+      --white:   #ffffff;
+      --ink:     #1c1a17;
+      --brown:   #6b4c2a;
+      --orange:  #e8652a;
+      --orange2: #f0a050;
+      --gray:    #6e6a63;
+      --light:   #f0ebe2;
+      --border:  #ddd8ce;
+      --radius:  10px;
+      --shadow:  0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--orange);
+      padding: 14px 0;
+      margin-right: 32px;
+      letter-spacing: -0.5px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+    .nav-links a {
+      display: block;
+      padding: 18px 16px;
+      text-decoration: none;
+      color: var(--gray);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange);
+    }
+
+    /* ── SECTIONS (pages) ── */
+    .page { display: none; padding: 40px 32px; max-width: 860px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ── SHARED HEADINGS ── */
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.15;
+    }
+    .page-sub {
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+    }
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block;
+      padding: 11px 26px;
+      border-radius: var(--radius);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #cf5520; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--orange);
+      border: 2px solid var(--orange);
+    }
+    .btn-outline:hover { background: var(--orange); color: #fff; }
+    .btn-sm { padding: 7px 16px; font-size: 0.84rem; }
+
+    /* ── FORM ELEMENTS ── */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.95rem;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--orange); }
+    .form-group { margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-body { padding: 20px; }
+    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+    .card-meta  { color: var(--gray); font-size: 0.86rem; margin-bottom: 12px; }
+
+    /* ── TAG / BADGE ── */
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .tag-open   { background: #e6f4ec; color: #2e7d50; }
+    .tag-closed { background: #fdecea; color: #c0392b; }
+    .tag-cuisine {
+      background: var(--light);
+      color: var(--brown);
+    }
+
+    /* ── TABLE ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .data-table thead th {
+      background: var(--light);
+      color: var(--brown);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: #fdfaf7; }
+
+    /* ── STATUS PILL ── */
+    .status {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 50px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .status-pending   { background: #fff8e1; color: #c77700; }
+    .status-confirmed { background: #e8f4fd; color: #1565c0; }
+    .status-preparing { background: #fce4ec; color: #c62828; }
+    .status-delivered { background: #e6f4ec; color: #2e7d50; }
+    .status-cancelled { background: #f5f5f5; color: #777; }
+
+    /* ── PRICE ── */
+    .price { color: var(--orange); font-weight: 700; }
+
+    /* ── ALERT / MESSAGE ── */
+    .alert {
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+    .alert-success { background: #e6f4ec; color: #2e7d50; border: 1px solid #b2dfcc; }
+    .alert-error   { background: #fdecea; color: #c0392b; border: 1px solid #f5b7b1; }
+    .alert-info    { background: #e8f4fd; color: #1565c0; border: 1px solid #b3d4f0; }
+
+    /* ─────────────────────────────────────
+       PAGE 1 – HOME
+    ───────────────────────────────────── */
+    .home-hero {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 16px;
+      padding: 52px 48px;
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .home-hero::after {
+      content: '🍔';
+      position: absolute;
+      right: 48px; bottom: -10px;
+      font-size: 7rem;
+      opacity: 0.15;
+    }
+    .home-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .home-hero h1 span { color: var(--orange2); }
+    .home-hero p {
+      color: rgba(255,255,255,0.7);
+      font-size: 1rem;
+      max-width: 420px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+    .home-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .home-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.15s;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .home-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); transform: translateY(-2px); }
+    .home-card-icon { font-size: 2rem; flex-shrink: 0; }
+    .home-card-label { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+    .home-card-desc  { font-size: 0.82rem; color: var(--gray); line-height: 1.4; }
+
+    /* ─────────────────────────────────────
+       PAGE 2 – RESTAURANTS
+    ───────────────────────────────────── */
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .rest-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .rest-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.12); transform: translateY(-3px); }
+    .rest-card-closed { opacity: 0.5; cursor: not-allowed; }
+    .rest-card-closed:hover { box-shadow: var(--shadow); transform: none; }
+    .rest-card-emoji {
+      height: 110px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem;
+      background: var(--light);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .rest-card-body { padding: 16px; }
+    .rest-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .rest-card-info { font-size: 0.82rem; color: var(--gray); margin-bottom: 10px; }
+    .rest-card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .rating { font-size: 0.82rem; font-weight: 600; color: var(--brown); }
+
+    /* ─────────────────────────────────────
+       PAGE 3 – MENU
+    ───────────────────────────────────── */
+    .menu-header-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .menu-rest-emoji { font-size: 2.2rem; }
+    .menu-rest-name  { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.3rem; }
+    .menu-rest-info  { font-size: 0.84rem; color: var(--gray); }
+
+    .menu-category-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--brown);
+      padding: 6px 0 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2px;
+    }
+    .menu-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .menu-item-row:last-child { border-bottom: none; }
+    .menu-item-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+    .menu-item-desc { font-size: 0.82rem; color: var(--gray); }
+    .menu-item-right { text-align: right; flex-shrink: 0; }
+    .menu-item-price { color: var(--orange); font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
+
+    /* ─────────────────────────────────────
+       PAGE 4 – PLACE ORDER
+    ───────────────────────────────────── */
+    .order-form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      max-width: 520px;
+    }
+    .order-total-bar {
+      background: var(--light);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .order-total-amount { font-size: 1.3rem; color: var(--orange); font-weight: 700; }
+
+    /* ─────────────────────────────────────
+       PAGE 5 – ORDER HISTORY
+    ───────────────────────────────────── */
+    .history-lookup {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .history-lookup .form-group { margin-bottom: 0; flex: 1; }
+    .history-results { display: none; }
+    .history-results.visible { display: block; }
+    .order-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .order-card-header {
+      background: var(--light);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .order-card-id { font-weight: 700; color: var(--brown); }
+    .order-card-body { padding: 14px 18px; }
+    .order-card-restaurant { font-weight: 700; margin-bottom: 8px; }
+    .order-items-mini { font-size: 0.85rem; color: var(--gray); line-height: 1.7; }
+    .order-card-footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 28px;
+      color: var(--gray);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    /* ── RESPONSIVE / MOBILE ── */
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; flex-wrap: wrap; }
+      .nav-links { overflow-x: auto; }
+      .nav-links a { padding: 14px 11px; font-size: 0.82rem; }
+      .page { padding: 24px 16px; }
+      .home-hero { padding: 36px 24px; }
+      .home-hero h1 { font-size: 1.9rem; }
+      .home-cards { grid-template-columns: 1fr 1fr; }
+      .restaurant-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .order-form-card { padding: 20px 16px; }
+      .history-lookup { flex-direction: column; align-items: stretch; }
+      .history-lookup button { width: 100%; }
+    }
+    @media (max-width: 400px) {
+      .home-cards { grid-template-columns: 1fr; }
+      .nav-links a { padding: 12px 9px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <div class="logo">FoodRun</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home', this)">Home</a></li>
+    <li><a href="#" onclick="showPage('restaurants', this)">Restaurants</a></li>
+    <li><a href="#" onclick="showPage('menu', this)">Menu</a></li>
+    <li><a href="#" onclick="showPage('order', this)">Place Order</a></li>
+    <li><a href="#" onclick="showPage('history', this)">Order History</a></li>
+  </ul>
+</nav>
+
+
+<!-- ══════════ PAGE 1: HOME ══════════ -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <h1>Order food,<br/><span>delivered fast.</span></h1>
+    <p>Browse local Miami restaurants, pick what you want, and track your order from start to finish.</p>
+    <button class="btn btn-primary" onclick="showPage('restaurants', getNavLink('restaurants'))">Browse Restaurants →</button>
+  </div>
+
+  <div class="home-cards">
+    <div class="home-card" onclick="showPage('restaurants', getNavLink('restaurants'))">
+      <div class="home-card-icon">🍽️</div>
+      <div>
+        <div class="home-card-label">Restaurants</div>
+        <div class="home-card-desc">See all open restaurants near you</div>
+      </div>
+    </div>
+    <div class="home-card" onclick="showPage('menu', getNavLink('menu'))">
+      <div class="home-card-icon">📋</div>
+      <div>
+        <div class="home-card-label">View Menu</div>
+        <div class="home-card-desc">Browse items from any restaurant</div>
+      </div>
+    </div>
+    <div class="home-card" onclick="showPage('order', getNavLink('order'))">
+      <div class="home-card-icon">🛒</div>
+      <div>
+        <div class="home-card-label">Place Order</div>
+        <div class="home-card-desc">Submit your food order for delivery</div>
+      </div>
+    </div>
+    <div class="home-card" onclick="showPage('history', getNavLink('history'))">
+      <div class="home-card-icon">📦</div>
+      <div>
+        <div class="home-card-label">Order History</div>
+        <div class="home-card-desc">Check your past orders and status</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════ PAGE 2: RESTAURANTS ══════════ -->
+<div id="page-restaurants" class="page">
+  <h1 class="page-title">Restaurants</h1>
+  <p class="page-sub">Click any restaurant to see its menu.</p>
+
+  <div class="restaurant-grid" id="restaurantGrid">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+
+<!-- ══════════ PAGE 3: MENU ══════════ -->
+<div id="page-menu" class="page">
+  <h1 class="page-title">Menu</h1>
+  <p class="page-sub">Pick a restaurant to view its menu items.</p>
+
+  <!-- Restaurant selector -->
+  <div style="max-width:360px; margin-bottom:24px;">
+    <label for="menuRestSelect">Restaurant</label>
+    <select id="menuRestSelect" onchange="renderMenu()"></select>
+  </div>
+
+  <div id="menuContent">
+    <div class="alert alert-info">Select a restaurant above to load its menu.</div>
+  </div>
+</div>
+
+
+<!-- ══════════ PAGE 4: PLACE ORDER ══════════ -->
+<div id="page-order" class="page">
+  <h1 class="page-title">Place an Order</h1>
+  <p class="page-sub">Enter your details below to place a delivery order.</p>
+
+  <div id="orderAlert"></div>
+
+  <div class="order-form-card">
+
+
+    <div class="order-total-bar">
+      <span>Estimated Total</span>
+      <span class="order-total-amount" id="orderTotal">$0.00</span>
+    </div>
+
+    <div class="form-group">
+      <label for="orderCustomerId">Customer ID</label>
+      <input type="number" id="orderCustomerId" name="customer_id" placeholder="e.g. 1" min="1" required/>
+    </div>
+
+    <div class="form-group">
+      <label for="orderRestaurant">Restaurant</label>
+      <select id="orderRestaurant" name="restaurant_id" onchange="refreshOrderItems()"required></select>
+    </div>
+
+    <div class="form-group">
+      <label for="orderItem">Menu Item</label>
+      <select id="orderItem" name="item_id" onchange="updateTotal()" required>
+        <option value="">— Select restaurant first —</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="orderQty">Quantity</label>
+        <input type="number" id="orderQty" name="quantity" value="1" min="1" max="20" oninput="updateTotal()"/>
+      </div>
+
+      <div class="form-group">
+        <label for="orderAddress">Delivery Address</label>
+        <input type="text" id="orderAddress" name="delivery_address" placeholder="123 Main St, Miami FL"required/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="orderNotes">Special Notes <span style="font-weight:400;text-transform:none">(optional)</span></label>
+      <input type="text" id="orderNotes" name="notes" placeholder="e.g. No onions, ring doorbell"/>
+    </div>
+
+ <button type="button" class="btn btn-primary" style="width:100%;padding:14px;" onclick="submitOrder()">
+	Submit Order
+    </button>
+   
+  </div>
+</div>
+
+
+<!-- ══════════ PAGE 5: ORDER HISTORY ══════════ -->
+<div id="page-history" class="page">
+  <h1 class="page-title">Order History</h1>
+  <p class="page-sub">Enter your customer ID to see past orders.</p>
+
+  <div class="history-lookup">
+    <div class="form-group">
+      <label for="historyCustomerId">Customer ID</label>
+      <input type="number" id="historyCustomerId" name="customer_id" placeholder="e.g. 1" min="1" required/>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="loadHistory()">Look Up</button>
+  </div>
+ <div id="historyAlert"></div>
+<div id="historyResults" class="history-results"></div>
+</div>
+
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  FoodRun &nbsp;·&nbsp; COP 4710 – Database Management &nbsp;·&nbsp; FIU &nbsp;·&nbsp; 2026
+</footer>
+
+
+<script>
+// ── STATIC DATA (mirrors database) ──
+const restaurants = [
+  { id:1, name:'Mango Grove Kitchen', cuisine:'Caribbean', address:'2200 Biscayne Blvd', rating:4.7, open:true,  emoji:'🌴' },
+  { id:2, name:'Pasta Palazzo',       cuisine:'Italian',   address:'1050 Lincoln Rd',    rating:4.2, open:true,  emoji:'🍝' },
+  { id:3, name:'Seoul Bowl',          cuisine:'Korean',    address:'8900 Flagler St',     rating:4.5, open:true,  emoji:'🥢' },
+  { id:4, name:'Burger Barn',         cuisine:'American',  address:'3300 NW 27th Ave',   rating:3.8, open:true,  emoji:'🍔' },
+  { id:5, name:'Spice Route',         cuisine:'Indian',    address:'6700 Bird Rd',        rating:0.0, open:false, emoji:'🌶️' },
+];
+
+const menus = {
+  1: [
+    { id:1,  name:'Jerk Chicken Plate', desc:'Slow-grilled with rice and peas',       price:12.99, category:'Entree'  },
+    { id:2,  name:'Oxtail Stew',        desc:'Braised with butter beans',              price:16.50, category:'Entree'  },
+    { id:3,  name:'Plantain Chips',     desc:'Fried thin and salted',                  price:4.00,  category:'Side'    },
+    { id:4,  name:'Sorrel Juice',       desc:'Hibiscus and spice blend',               price:3.00,  category:'Drink'   },
+  ],
+  2: [
+    { id:5,  name:'Spaghetti Carbonara',desc:'Eggs, pecorino, guanciale',              price:13.50, category:'Entree'  },
+    { id:6,  name:'Margherita Pizza',   desc:'12-inch, fresh mozzarella, basil',       price:14.00, category:'Entree'  },
+    { id:7,  name:'Tiramisu',           desc:'Classic Italian dessert',                price:6.00,  category:'Dessert' },
+    { id:8,  name:'House Red Wine',     desc:'6oz pour',                               price:8.00,  category:'Drink'   },
+  ],
+  3: [
+    { id:9,  name:'Bibimbap',           desc:'Mixed rice bowl with egg and veggies',   price:11.00, category:'Entree'  },
+    { id:10, name:'Bulgogi Tacos',      desc:'Two flour tortillas, sesame slaw',        price:10.50, category:'Entree'  },
+    { id:11, name:'Kimchi',            desc:'House-made, spicy',                        price:3.50,  category:'Side'    },
+    { id:12, name:'Banana Milk',        desc:'Korean banana-flavored milk',             price:2.50,  category:'Drink'   },
+  ],
+  4: [
+    { id:13, name:'Classic Smash Burger',desc:'Double patty, american cheese',         price:10.00, category:'Entree'  },
+    { id:14, name:'Sweet Potato Fries', desc:'Large portion with chipotle dip',         price:5.00,  category:'Side'    },
+    { id:15, name:'Vanilla Shake',      desc:'Thick and creamy',                        price:5.50,  category:'Drink'   },
+  ],
+  5: [
+    { id:16, name:'Butter Chicken',     desc:'Creamy tomato curry with naan',          price:13.00, category:'Entree'  },
+    { id:17, name:'Samosa (2pc)',       desc:'Potato and pea filling, mint chutney',    price:5.00,  category:'Appetizer'},
+    { id:18, name:'Mango Lassi',        desc:'Yogurt and mango blend',                  price:4.00,  category:'Drink'   },
+  ],
+};
+
+const sampleOrders = {
+  1: [
+    { id:1, restaurant:'Mango Grove Kitchen', date:'2025-04-01', status:'delivered', total:28.99,
+      address:'120 NW 5th Ave, Miami FL',
+      items:['Jerk Chicken Plate x2', 'Plantain Chips x1'] },
+    { id:6, restaurant:'Seoul Bowl',          date:'2025-04-03', status:'cancelled',  total:0.00,
+      address:'120 NW 5th Ave, Miami FL',
+      items:['(Order cancelled before preparation)'] },
+  ],
+  2: [
+    { id:2, restaurant:'Pasta Palazzo', date:'2025-04-01', status:'delivered', total:27.50,
+      address:'88 Coral Way, Coral Gables FL',
+      items:['Spaghetti Carbonara x1', 'Tiramisu x1', 'House Red Wine x1'] },
+  ],
+  3: [
+    { id:3, restaurant:'Seoul Bowl', date:'2025-04-02', status:'confirmed', total:21.50,
+      address:'300 College Rd, Miami FL',
+      items:['Bibimbap x1', 'Bulgogi Tacos x1'] },
+  ],
+  4: [
+    { id:4, restaurant:'Burger Barn', date:'2025-04-02', status:'preparing', total:15.00,
+      address:'44 Ocean Dr, Miami Beach FL',
+      items:['Classic Smash Burger x1', 'Sweet Potato Fries x1'] },
+  ],
+  5: [
+    { id:5, restaurant:'Mango Grove Kitchen', date:'2025-04-03', status:'pending', total:16.50,
+      address:'11200 SW 8th St, Miami FL',
+      items:['Oxtail Stew x1'] },
+  ],
+};
+let nextOrderId = 7;
+
+
+// ── INIT ON PAGE LOAD ──
+function populateRestaurantDropdowns() {
+  const menuSel  = document.getElementById('menuRestSelect');
+  const orderSel = document.getElementById('orderRestaurant');
+
+  const defaultOpt = () => {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = '— Select a restaurant —';
+    return o;
+  };
+
+  menuSel.appendChild(defaultOpt());
+  orderSel.appendChild(defaultOpt());
+
+  restaurants.forEach(r => {
+    // Menu dropdown: disabled + labeled for closed restaurants
+    const mOpt = document.createElement('option');
+    mOpt.value = r.id;
+    mOpt.textContent = r.open ? r.name : r.name + ' (Closed)';
+    if (!r.open) { mOpt.disabled = true; mOpt.style.color = '#aaa'; }
+    menuSel.appendChild(mOpt);
+
+    // Order dropdown: disabled for closed restaurants
+    const oOpt = document.createElement('option');
+    oOpt.value = r.id;
+    oOpt.textContent = r.open ? r.name : r.name + ' (Closed)';
+    if (!r.open) { oOpt.disabled = true; oOpt.style.color = '#aaa'; }
+    orderSel.appendChild(oOpt);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  populateRestaurantDropdowns();
+  renderRestaurants(); // render cards immediately so they show without clicking nav
+});
+
+// ── PAGE NAVIGATION ──
+function showPage(id, linkEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (linkEl) linkEl.classList.add('active');
+  window.scrollTo(0, 0);
+  // if menu page opened and a restaurant is already selected, render it immediately
+  if (id === 'menu') renderMenu();
+  // clear stale order alert whenever leaving/re-entering the order page
+  if (id !== 'order') document.getElementById('orderAlert').innerHTML = '';
+}
+
+function getNavLink(id) {
+  const map = { home:0, restaurants:1, menu:2, order:3, history:4 };
+  return document.querySelectorAll('.nav-links a')[map[id]];
+}
+
+
+// ── PAGE 2: RESTAURANTS ──
+function renderRestaurants() {
+  const grid = document.getElementById('restaurantGrid');
+  grid.innerHTML = restaurants.map(r => `
+    <div class="rest-card ${r.open ? '' : 'rest-card-closed'}" onclick="${r.open ? 'goToMenu(' + r.id + ')' : ''}">
+      <div class="rest-card-emoji">${r.emoji}</div>
+      <div class="rest-card-body">
+        <div class="rest-card-name">${r.name}</div>
+        <div class="rest-card-info">${r.address}</div>
+        <div class="rest-card-footer">
+          <div class="rating">★ ${r.rating > 0 ? r.rating.toFixed(1) : 'New'}</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag tag-cuisine">${r.cuisine}</span>
+            <span class="tag ${r.open ? 'tag-open' : 'tag-closed'}">${r.open ? 'Open' : 'Closed'}</span>
+          </div>
+        </div>
+        ${r.open ? `<div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();goToMenu(${r.id})">View Menu</button>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();goToOrder(${r.id})">Order Now</button>
+        </div>` : `<div style="margin-top:10px;font-size:0.8rem;color:#c0392b;">Currently unavailable</div>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+function goToMenu(restaurantId) {
+  showPage('menu', getNavLink('menu'));
+  document.getElementById('menuRestSelect').value = restaurantId;
+  renderMenu();
+}
+
+function goToOrder(restaurantId) {
+  showPage('order', getNavLink('order'));
+  document.getElementById('orderRestaurant').value = restaurantId;
+  refreshOrderItems();
+}
+
+
+// ── PAGE 3: MENU ──
+function renderMenu() {
+  const rid = parseInt(document.getElementById('menuRestSelect').value);
+  const content = document.getElementById('menuContent');
+
+  if (!rid) {
+    content.innerHTML = '<div class="alert alert-info">Select a restaurant above to load its menu.</div>';
+    return;
+  }
+
+  const r = restaurants.find(x => x.id === rid);
+  const items = menus[rid] || [];
+
+  if (!r.open) {
+    content.innerHTML = `<div class="alert alert-error">⚠️ ${r.name} is currently closed. Check back later.</div>`;
+    return;
+  }
+
+  // group by category
+  const categories = [...new Set(items.map(i => i.category))];
+
+  content.innerHTML = `
+    <div class="menu-header-bar">
+      <div class="menu-rest-emoji">${r.emoji}</div>
+      <div>
+        <div class="menu-rest-name">${r.name}</div>
+        <div class="menu-rest-info">${r.cuisine} · ${r.address} · ★ ${r.rating.toFixed(1)}</div>
+      </div>
+    </div>
+    ${categories.map(cat => `
+      <div class="menu-category-label">${cat}</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-body" style="padding:0 20px;">
+          ${items.filter(i => i.category === cat).map(item => `
+            <div class="menu-item-row">
+              <div>
+                <div class="menu-item-name">${item.name}</div>
+                <div class="menu-item-desc">${item.desc}</div>
+              </div>
+              <div class="menu-item-right">
+                <div class="menu-item-price">$${item.price.toFixed(2)}</div>
+                <button class="btn btn-outline btn-sm" onclick="orderItem(${r.id}, ${item.id})">Add to Order</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function orderItem(restaurantId, itemId) {
+  showPage('order', getNavLink('order'));
+  document.getElementById('orderRestaurant').value = restaurantId;
+  refreshOrderItems();
+  document.getElementById('orderItem').value = itemId;
+  updateTotal();
+}
+
+
+// ── PAGE 4: PLACE ORDER ──
+function refreshOrderItems() {
+  const rid = parseInt(document.getElementById('orderRestaurant').value);
+  const sel = document.getElementById('orderItem');
+  sel.innerHTML = '<option value="">— Select an item —</option>';
+
+  if (!rid) {
+    sel.innerHTML = '<option value="">— Select restaurant first —</option>';
+    document.getElementById('orderTotal').textContent = '$0.00';
+    return;
+  }
+
+  const r = restaurants.find(x => x.id === rid);
+  if (r && !r.open) {
+    sel.innerHTML = '<option value="">— Restaurant is closed —</option>';
+    document.getElementById('orderTotal').textContent = '$0.00';
+    showAlert(document.getElementById('orderAlert'), 'error', `${r.name} is currently closed and cannot accept orders.`);
+    return;
+  }
+
+  // clear any previous closed-restaurant error when switching to an open one
+  document.getElementById('orderAlert').innerHTML = '';
+
+  (menus[rid] || []).forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = `${item.name}  ($${item.price.toFixed(2)})`;
+    opt.dataset.price = item.price;
+    sel.appendChild(opt);
+  });
+  updateTotal();
+}
+
+function updateTotal() {
+  const sel = document.getElementById('orderItem');
+  const qty = parseInt(document.getElementById('orderQty').value) || 1;
+  const selected = sel.options[sel.selectedIndex];
+  const price = selected && selected.dataset.price ? parseFloat(selected.dataset.price) : 0;
+  document.getElementById('orderTotal').textContent = `$${(price * qty).toFixed(2)}`;
+}
+
+function submitOrder() {
+  const customerId = parseInt(document.getElementById('orderCustomerId').value.trim());
+  const restaurantId = parseInt(document.getElementById('orderRestaurant').value);
+  const itemId = parseInt(document.getElementById('orderItem').value);
+  const qty = parseInt(document.getElementById('orderQty').value);
+  const address = document.getElementById('orderAddress').value.trim();
+  const notes = document.getElementById('orderNotes').value.trim();
+  const alertEl = document.getElementById('orderAlert');
+
+  // client-side validation
+  if (!customerId) { showAlert(alertEl, 'error', 'Please enter your Customer ID.'); return; }
+  if (!restaurantId) { showAlert(alertEl, 'error', 'Please select a restaurant.'); return; }
+  if (!itemId) { showAlert(alertEl, 'error', 'Please select a menu item.'); return; }
+  if (!qty || qty < 1) { showAlert(alertEl, 'error', 'Quantity must be at least 1.'); return; }
+  if (!address) { showAlert(alertEl, 'error', 'Please enter a delivery address.'); return; }
+
+  const r = restaurants.find(x => x.id === restaurantId);
+  if (r && !r.open) { showAlert(alertEl, 'error', `${r.name} is currently closed and cannot accept orders.`); return; }
+  const item = (menus[restaurantId] || []).find(x => x.id === itemId);
+  const total = item ? item.price * qty : 0;
+  const today = new Date().toISOString().split('T')[0];
+
+  // build the new order object and add it to sampleOrders
+  const newOrder = {
+    id: nextOrderId++,
+    restaurant: r.name,
+    date: today,
+    status: 'pending',
+    total: total,
+    address: address,
+    items: [`${item.name} x${qty}` + (notes ? ` (${notes})` : '')]
+  };
+
+  if (!sampleOrders[customerId]) sampleOrders[customerId] = [];
+  sampleOrders[customerId].unshift(newOrder);
+
+  // show confirmation — keep user on page with a "View History" button
+  alertEl.innerHTML = `<div class="alert alert-success">
+    ✅ Order #${newOrder.id} placed! Total: $${total.toFixed(2)} · Delivering to: ${address}
+    <br/><br/>
+    <button class="btn btn-primary btn-sm" onclick="goToHistory(${customerId})">View Order History →</button>
+  </div>`;
+
+  // reset form fields
+  document.getElementById('orderCustomerId').value = '';
+  document.getElementById('orderRestaurant').value = '';
+  document.getElementById('orderItem').innerHTML = '<option>— Select restaurant first —</option>';
+  document.getElementById('orderQty').value = 1;
+  document.getElementById('orderAddress').value = '';
+  document.getElementById('orderNotes').value = '';
+  document.getElementById('orderTotal').textContent = '$0.00';
+}
+
+function goToHistory(customerId) {
+  showPage('history', getNavLink('history'));
+  document.getElementById('historyCustomerId').value = customerId;
+  loadHistory();
+}
+
+
+// ── PAGE 5: ORDER HISTORY ──
+function loadHistory() {
+  const cid = parseInt(document.getElementById('historyCustomerId').value);
+  const alertEl = document.getElementById('historyAlert');
+  const results = document.getElementById('historyResults');
+
+  if (!cid) { showAlert(alertEl, 'error', 'Please enter a Customer ID.'); results.classList.remove('visible'); return; }
+
+  const orders = sampleOrders[cid];
+  alertEl.innerHTML = '';
+
+  if (!orders || orders.length === 0) {
+    showAlert(alertEl, 'info', `No orders found for Customer ID ${cid}.`);
+    results.classList.remove('visible');
+    return;
+  }
+
+  const statusClass = { pending:'status-pending', confirmed:'status-confirmed', preparing:'status-preparing', delivered:'status-delivered', cancelled:'status-cancelled' };
+
+  results.innerHTML = `<p style="font-size:0.88rem;color:var(--gray);margin-bottom:14px;">${orders.length} order${orders.length !== 1 ? 's' : ''} found for Customer #${cid}</p>` +
+    orders.map(o => `
+      <div class="order-card">
+        <div class="order-card-header">
+          <span class="order-card-id">Order #${o.id}</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span style="color:var(--gray)">${o.date}</span>
+            <span class="status ${statusClass[o.status]}">${o.status}</span>
+          </div>
+        </div>
+        <div class="order-card-body">
+          <div class="order-card-restaurant">🍽️ ${o.restaurant}</div>
+          <div class="order-items-mini">${o.items.join('<br/>')}</div>
+        </div>
+        <div class="order-card-footer">
+          <span style="color:var(--gray)">📍 ${o.address}</span>
+          <span class="price">$${o.total.toFixed(2)}</span>
+        </div>
+      </div>
+    `).join('');
+
+  results.classList.add('visible');
+}
+
+
+// ── UTIL ──
+function showAlert(el, type, msg) {
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+</script>
+</body>
+</html>

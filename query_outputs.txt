@@ -1,0 +1,61 @@
+1. 
+restaurant_name,cuisine,rating,address
+"Mango Grove Kitchen",Caribbean,4.7,"2200 Biscayne Blvd"
+"Seoul Bowl",Korean,4.5,"8900 Flagler St"
+"Pasta Palazzo",Italian,4.2,"1050 Lincoln Rd"
+"Burger Barn",American,3.8,"3300 NW 27th Ave"
+4 row(s) returned
+
+2.
+item_name,description,price,category
+"House Red Wine","6oz pour",8.00,Drink
+"Margherita Pizza","12-inch, fresh mozzarella, basil",14.00,Entree
+"Spaghetti Carbonara","Eggs, pecorino, guanciale",13.50,Entree
+Tiramisu,"Classic Italian dessert",6.00,Dessert
+4 row(s) returned
+
+3.
+item_name,price,category
+"Banana Milk",2.50,Drink
+"Sorrel Juice",3.00,Drink
+"Kimchi",3.50,Side
+"Plantain Chips",4.00,Side
+"Mango Lassi",4.00,Drink
+"Sweet Potato Fries",5.00,Side
+"Samosa (2pc)",5.00,Appetizer
+"Vanilla Shake",5.50,Drink
+"Tiramisu",6.00,Dessert
+"House Red Wine",8.00,Drink
+10 row(s) returned
+
+4.
+order_id,restaurant_name,order_date,total_amount,status
+6,"Seoul Bowl",2025-04-03,0.00,cancelled
+1,"Mango Grove Kitchen",2025-04-01,29.98,delivered
+2 row(s) returned
+
+5.
+item_name,quantity,unit_price,line_total
+"Jerk Chicken Plate",2,12.99,25.98
+"Plantain Chips",1,4.00,4.00
+2 row(s) returned
+
+6.
+restaurant_name,total_orders
+"Burger Barn",1
+"Mango Grove Kitchen",2
+"Pasta Palazzo",1
+"Seoul Bowl",2
+"Spice Route",0
+5 row(s) returned
+
+7.
+UPDATE customers SET phone = '305-123-4567', default_address = '12345 SW 9th St, Miami, FL' WHERE customer_id = 4
+1 row(s) affected
+0 row(s) returned
+
+8.
+UPDATE orders SET status = 'cancelled' WHERE order_id = 5 AND status = 'pending'
+1 row(s) affected
+0 row(s) returned
+
